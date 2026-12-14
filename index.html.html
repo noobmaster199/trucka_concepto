@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Concepto de rediseño - Práctica</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* ============ 1. VARIABLES DE COLOR ============
+       Si cambias un color aquí, cambia en toda la página. */
+    :root {
+      --oscuro: #0f1419;
+      --tarjeta: #1a222b;
+      --claro: #f4f1ea;
+      --acento: #2563EB;      /* el azul que elegiste */
+      --gris: #8a9099;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }   /* el menú baja suave a cada sección */
+    body { font-family: 'Inter', sans-serif; background: var(--oscuro); color: var(--claro); }
+    a { color: inherit; text-decoration: none; }
+
+    /* ============ 2. AVISO DE PRÁCTICA ============ */
+    .aviso {
+      background: var(--acento); color: #fff;
+      text-align: center; font-size: 13px; font-weight: 600; padding: 6px 16px;
+    }
+
+    /* ============ 3. MENÚ ============
+       "sticky" hace que el menú se quede pegado arriba al bajar. */
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 18px 5%; background: rgba(15,20,25,.92); backdrop-filter: blur(8px);
+    }
+    .logo { font-family: 'Archivo Black', sans-serif; font-size: 24px; letter-spacing: 2px; }
+    .logo span { color: var(--acento); }
+    .links { display: flex; gap: 26px; font-size: 14px; }
+    .links a:hover { color: var(--acento); }
+    .btn-menu { display: none; background: none; border: none; color: var(--claro); font-size: 26px; cursor: pointer; }
+
+    /* ============ 4. PORTADA (HERO) ============ */
+    .hero {
+      position: relative; min-height: 88vh;
+      display: flex; align-items: center; padding: 60px 5%; overflow: hidden;
+    }
+    .hero video, .fondo {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2;
+    }
+    .fondo { background: linear-gradient(160deg, #1c2733 0%, #0f1419 70%); }
+    .carretera {
+      position: absolute; bottom: 0; left: 50%; width: 8px; height: 100%;
+      transform: translateX(-50%) perspective(300px) rotateX(60deg); transform-origin: bottom;
+      background: repeating-linear-gradient(to top, var(--acento) 0 40px, transparent 40px 90px);
+      animation: avanzar 1s linear infinite; opacity: .5; z-index: -1;
+    }
+    @keyframes avanzar { from { background-position: 0 0; } to { background-position: 0 90px; } }
+
+    .hero-texto { max-width: 660px; animation: aparecer 1.2s ease-out; }
+    @keyframes aparecer { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+    .etiqueta { color: var(--acento); font-size: 13px; letter-spacing: 3px; font-weight: 600; }
+    h1 { font-family: 'Archivo Black', sans-serif; font-size: clamp(38px, 7vw, 76px); line-height: 1; margin: 16px 0 20px; }
+    .hero p { color: #c9ccd1; font-size: 18px; line-height: 1.5; margin-bottom: 32px; }
+
+    .boton {
+      display: inline-block; background: var(--acento); color: #fff; border: none; cursor: pointer;
+      font: 600 15px 'Inter', sans-serif; padding: 15px 30px; border-radius: 4px; transition: transform .2s;
+    }
+    .boton:hover { transform: translateY(-3px); }
+    .boton.secundario { background: transparent; border: 1px solid var(--gris); margin-left: 10px; }
+
+    /* ============ 5. CIFRAS ============ */
+    .cifras { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--claro); color: var(--oscuro); }
+    .cifra { padding: 36px 5%; border-right: 1px solid #ddd; }
+    .cifra strong { font-family: 'Archivo Black', sans-serif; font-size: 32px; display: block; }
+    .cifra span { color: #555; font-size: 14px; }
+
+    /* Estilo que comparten todas las secciones */
+    section.bloque { padding: 90px 5%; }
+    h2 { font-family: 'Archivo Black', sans-serif; font-size: clamp(28px, 4vw, 44px); margin-bottom: 12px; }
+    .subtitulo { color: var(--gris); margin-bottom: 40px; max-width: 600px; line-height: 1.5; }
+
+    /* ============ 6. SERVICIOS CON PESTAÑAS ============
+       Solo se ve el panel que tiene la clase "activo".
+       El JavaScript del final cambia esa clase al dar clic. */
+    .pestanas { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+    .pestana {
+      background: var(--tarjeta); color: var(--claro); border: 1px solid #2a333d;
+      padding: 12px 22px; border-radius: 30px; cursor: pointer; font: 600 14px 'Inter', sans-serif;
+    }
+    .pestana.activo { background: var(--acento); border-color: var(--acento); }
+    .panel { display: none; }
+    .panel.activo { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; animation: aparecer .5s; }
+    .servicio { background: var(--tarjeta); padding: 26px; border-radius: 6px; border-top: 3px solid var(--acento); }
+    .servicio h3 { font-size: 17px; margin-bottom: 8px; }
+    .servicio p { color: #aab0b8; font-size: 14px; line-height: 1.5; }
+
+    /* ============ 7. CERTIFICACIONES ============ */
+    .certificaciones { background: var(--claro); color: var(--oscuro); }
+    .certificaciones .subtitulo { color: #555; }
+    .sellos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .sello { border: 2px solid var(--oscuro); border-radius: 6px; padding: 26px 18px; text-align: center; }
+    .sello strong { font-family: 'Archivo Black', sans-serif; font-size: 20px; display: block; margin-bottom: 6px; }
+    .sello span { font-size: 13px; color: #555; }
+
+    /* ============ 8. COBERTURA ============ */
+    .ciudades { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    .ciudad { background: var(--tarjeta); padding: 20px; border-radius: 6px; display: flex; align-items: center; gap: 12px; }
+    .punto { width: 10px; height: 10px; border-radius: 50%; background: var(--acento); flex-shrink: 0; }
+    .ciudad.principal { border: 1px solid var(--acento); }
+    .ciudad small { display: block; color: var(--gris); font-size: 12px; }
+
+    /* ============ 9. RASTREO DE CARGA ============ */
+    .rastreo { background: var(--tarjeta); }
+    .form-rastreo { display: flex; gap: 10px; max-width: 560px; }
+    .form-rastreo input {
+      flex: 1; padding: 15px; border-radius: 4px; border: 1px solid #2a333d;
+      background: var(--oscuro); color: var(--claro); font-size: 15px;
+    }
+    #mensaje { margin-top: 14px; color: var(--gris); font-size: 14px; }
+
+    /* ============ 10. NOSOTROS + CONTACTO ============ */
+    .dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    .caja { background: var(--tarjeta); padding: 30px; border-radius: 6px; }
+    .caja h3 { margin-bottom: 10px; color: var(--acento); }
+    .caja p { color: #aab0b8; line-height: 1.6; }
+
+    /* Línea del tiempo: una raya arriba y cada año es un "hito" */
+    .linea-tiempo {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+      border-top: 2px solid var(--acento); padding-top: 24px; margin-bottom: 40px;
+    }
+    .hito strong { font-family: 'Archivo Black', sans-serif; font-size: 28px; color: var(--acento); }
+    .hito p { color: #aab0b8; line-height: 1.5; margin-top: 6px; }
+
+    /* Valores como "chips" (etiquetas redondeadas) */
+    .valores { display: flex; flex-wrap: wrap; gap: 8px; }
+    .valores span {
+      border: 1px solid var(--acento); border-radius: 20px;
+      padding: 6px 14px; font-size: 13px;
+    }
+
+    .whatsapp {
+      position: fixed; bottom: 24px; right: 24px; width: 58px; height: 58px; z-index: 20;
+      background: #25d366; border-radius: 50%; display: grid; place-items: center;
+      font-size: 26px; box-shadow: 0 6px 20px rgba(0,0,0,.4);
+    }
+    footer { padding: 30px 5%; color: var(--gris); font-size: 13px; border-top: 1px solid #222; }
+
+    /* ============ 11. CELULAR ============ */
+    @media (max-width: 760px) {
+      .btn-menu { display: block; }
+      .links {
+        display: none; position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; background: var(--oscuro); padding: 20px 5%;
+      }
+      .links.abierto { display: flex; }
+      .cifras, .sellos, .dos-columnas, .linea-tiempo { grid-template-columns: 1fr; }
+      .cifra { border-right: none; border-bottom: 1px solid #ddd; }
+      .boton.secundario { margin: 12px 0 0; }
+      .form-rastreo { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="aviso">Concepto de rediseño no oficial · proyecto de práctica para portafolio</div>
+
+  <!-- MENÚ -->
+  <nav>
+    <div class="logo">TRUCK<span>A</span></div>
+    <button class="btn-menu" id="btnMenu" aria-label="Abrir menú">☰</button>
+    <div class="links" id="links">
+      <a href="#servicios">Servicios</a>
+      <a href="#cobertura">Cobertura</a>
+      <a href="#rastreo">Rastreo</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#">EN</a>
+    </div>
+  </nav>
+
+  <!-- PORTADA -->
+  <section class="hero">
+    <!-- Cuando tengas el video, quita el div "fondo" y descomenta esto:
+    <video autoplay muted loop playsinline src="video-trailers.mp4"></video> -->
+    <div class="fondo"></div>
+    <div class="carretera"></div>
+    <div class="hero-texto">
+      <div class="etiqueta">TRANSPORTE Y LOGÍSTICA · MÉXICO Y EUA</div>
+      <h1>Tu carga, justo a tiempo.</h1>
+      <p>Transporte terrestre, cruce fronterizo y logística integral desde Aguascalientes hacia todo México y Estados Unidos.</p>
+      <a href="#contacto" class="boton">Pide cotización</a>
+      <a href="#servicios" class="boton secundario">Ver servicios</a>
+    </div>
+  </section>
+
+  <!-- CIFRAS -->
+  <section class="cifras">
+    <div class="cifra"><strong>9 sedes</strong><span>en México y Texas</span></div>
+    <div class="cifra"><strong>T-MEC</strong><span>Northbound y Southbound</span></div>
+    <div class="cifra"><strong>ISO 9001</strong><span>calidad certificada</span></div>
+  </section>
+
+  <!-- SERVICIOS: antes eran 3 páginas separadas, ahora son 3 pestañas -->
+  <section class="bloque" id="servicios">
+    <h2>Servicios</h2>
+    <p class="subtitulo">Tres divisiones, una sola empresa. Elige la que necesitas.</p>
+
+    <div class="pestanas">
+      <button class="pestana activo" data-panel="nacional">Trucka</button>
+      <button class="pestana" data-panel="usa">Trucka USA</button>
+      <button class="pestana" data-panel="logistics">Trucka Logistics</button>
+    </div>
+
+    <div class="panel activo" id="nacional">
+      <div class="servicio"><h3>Caja seca</h3><p>Carga general protegida en todo el país.</p></div>
+      <div class="servicio"><h3>Transfer</h3><p>Traslados entre patios y aduanas.</p></div>
+      <div class="servicio"><h3>Materiales peligrosos</h3><p>Transporte con normas y operadores especializados.</p></div>
+    </div>
+
+    <div class="panel" id="usa">
+      <div class="servicio"><h3>Servicio T-MEC</h3><p>Toda la Unión Americana, Northbound y Southbound.</p></div>
+      <div class="servicio"><h3>Solo o Team</h3><p>Uno o dos operadores según la urgencia del viaje.</p></div>
+      <div class="servicio"><h3>Equipo dedicado</h3><p>Unidades exclusivas para tu operación, en ambos sentidos.</p></div>
+    </div>
+
+    <div class="panel" id="logistics">
+      <div class="servicio"><h3>Terrestre</h3><p>Con unidades propias y de terceros.</p></div>
+      <div class="servicio"><h3>LTL carga consolidada</h3><p>Paga solo el espacio que usas.</p></div>
+      <div class="servicio"><h3>Almacenaje Cross Dock</h3><p>Recibe, clasifica y redistribuye sin almacenar de más.</p></div>
+      <div class="servicio"><h3>Servicios aéreos</h3><p>Principalmente México y Estados Unidos.</p></div>
+      <div class="servicio"><h3>Despacho aduanal</h3><p>Importación y exportación sin trámites para ti.</p></div>
+      <div class="servicio"><h3>Hand Carry</h3><p>Envíos urgentes llevados en mano.</p></div>
+      <div class="servicio"><h3>Seguro de carga</h3><p>Tu mercancía protegida en todo el trayecto.</p></div>
+    </div>
+  </section>
+
+  <!-- CERTIFICACIONES: en texto, sin usar los logos oficiales -->
+  <section class="bloque certificaciones">
+    <h2>Certificaciones</h2>
+    <p class="subtitulo">Lo que respalda cada envío.</p>
+    <div class="sellos">
+      <div class="sello"><strong>ISO 9001:2015</strong><span>Gestión de calidad</span></div>
+      <div class="sello"><strong>CTPAT</strong><span>Seguridad en la cadena de suministro</span></div>
+      <div class="sello"><strong>OEA</strong><span>Operador Económico Autorizado</span></div>
+      <div class="sello"><strong>Capital de Excelencia</strong><span>Certificación operativa</span></div>
+    </div>
+  </section>
+
+  <!-- COBERTURA: antes era un mapa lleno de teléfonos, ahora tarjetas limpias -->
+  <section class="bloque" id="cobertura">
+    <h2>Cobertura</h2>
+    <p class="subtitulo">Corporativo en Aguascalientes y oficinas en las principales rutas del país.</p>
+    <div class="ciudades">
+      <div class="ciudad principal"><div class="punto"></div><div>Aguascalientes<small>Corporativo</small></div></div>
+      <div class="ciudad"><div class="punto"></div><div>San Luis Potosí</div></div>
+      <div class="ciudad"><div class="punto"></div><div>Querétaro</div></div>
+      <div class="ciudad"><div class="punto"></div><div>Guadalajara</div></div>
+      <div class="ciudad"><div class="punto"></div><div>Ciudad de México</div></div>
+      <div class="ciudad"><div class="punto"></div><div>Saltillo</div></div>
+      <div class="ciudad"><div class="punto"></div><div>Monterrey</div></div>
+      <div class="ciudad"><div class="punto"></div><div>Nuevo Laredo</div></div>
+      <div class="ciudad"><div class="punto"></div><div>Laredo, Texas<small>Estados Unidos</small></div></div>
+    </div>
+  </section>
+
+  <!-- RASTREO: de ejemplo, no está conectado a ningún sistema -->
+  <section class="bloque rastreo" id="rastreo">
+    <h2>Rastrea tu carga</h2>
+    <p class="subtitulo">Escribe tu número de guía.</p>
+    <div class="form-rastreo">
+      <input type="text" id="guia" placeholder="Ej. TRK-000123">
+      <button class="boton" id="btnRastrear">Rastrear</button>
+    </div>
+    <p id="mensaje"></p>
+  </section>
+
+  <!-- NOSOTROS + CONTACTO (antes "Corporativo") -->
+  <section class="bloque" id="nosotros">
+    <h2>Nosotros</h2>
+    <p class="subtitulo">Enfoque al cliente, seguridad, llegada puntual de la mercancía, tecnología y calidad humana.</p>
+    <!-- Historia en forma de línea del tiempo -->
+    <div class="linea-tiempo">
+      <div class="hito"><strong>1932</strong><p>Nace Don Sergio Castañeda Guerra, el fundador, cuyo sueño heredan sus hijos.</p></div>
+      <div class="hito"><strong>2000</strong><p>José de Jesús Castañeda crea Trucka, que arranca operaciones un 13 de marzo.</p></div>
+      <div class="hito"><strong>Hoy</strong><p>Cobertura en gran parte de México, Estados Unidos y Canadá.</p></div>
+    </div>
+
+    <div class="dos-columnas">
+      <div class="caja">
+        <h3>Misión</h3>
+        <p>Superar las expectativas de clientes nacionales e internacionales en transporte y logística, con entregas puntuales y seguras.</p>
+        <br>
+        <h3>Visión</h3>
+        <p>Expandir negocios más allá de las fronteras y convertirse en la corporación líder del sector. <em>(Pendiente: en la captura el texto se corta.)</em></p>
+        <br>
+        <h3>Valores</h3>
+        <div class="valores">
+          <span>Adaptabilidad</span><span>Puntualidad</span><span>Innovación</span>
+          <span>Seguridad</span><span>Atención personalizada</span><span>Integridad</span>
+          <span>Comunicación</span><span>Calidad</span><span>Talento</span><span>Capacidad instalada</span>
+        </div>
+      </div>
+      <div class="caja" id="contacto">
+        <h3>Contacto</h3>
+        <p>Ventas y cotizaciones por correo, teléfono o WhatsApp. (Datos de ejemplo en el concepto.)</p>
+        <br><a href="#" class="boton">Pide cotización</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>Aviso de privacidad · Código de ética · Concepto de práctica, no es el sitio oficial.</footer>
+
+  <a href="#" class="whatsapp" aria-label="WhatsApp">💬</a>
+
+  <!-- ============ 12. JAVASCRIPT ============ -->
+  <script>
+    // A) Pestañas de servicios
+    const pestanas = document.querySelectorAll('.pestana');
+    const paneles = document.querySelectorAll('.panel');
+
+    pestanas.forEach(function (pestana) {
+      pestana.addEventListener('click', function () {
+        // 1. Quitamos "activo" a todas las pestañas y paneles
+        pestanas.forEach(p => p.classList.remove('activo'));
+        paneles.forEach(p => p.classList.remove('activo'));
+        // 2. Se lo ponemos solo a la que tocaste y a su panel
+        pestana.classList.add('activo');
+        document.getElementById(pestana.dataset.panel).classList.add('activo');
+      });
+    });
+
+    // B) Menú de celular: abre y cierra
+    document.getElementById('btnMenu').addEventListener('click', function () {
+      document.getElementById('links').classList.toggle('abierto');
+    });
+
+    // C) Rastreo de ejemplo
+    document.getElementById('btnRastrear').addEventListener('click', function () {
+      const guia = document.getElementById('guia').value.trim();
+      const mensaje = document.getElementById('mensaje');
+      if (guia === '') {
+        mensaje.textContent = 'Escribe un número de guía.';
+      } else {
+        mensaje.textContent = 'Buscando la guía ' + guia + '... (ejemplo, no conectado)';
+      }
+    });
+  </script>
+</body>
+</html>
